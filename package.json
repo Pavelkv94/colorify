@@ -29,7 +29,7 @@
   ],
   "author": "Pavelkv94",
   "license": "Apache-2.0",
-  "description": "",
+  "description": "Tiny dependency-free helper for ANSI colours and text styles in console output",
   "repository": {
     "type": "git",
     "url": "https://github.com/Pavelkv94/colorify.git"
@@ -37,5 +37,12 @@
   "bugs": {
     "url": "https://github.com/Pavelkv94/colorify/issues"
   },
-  "homepage": "https://github.com/Pavelkv94/colorify#readme"
+  "homepage": "https://github.com/Pavelkv94/colorify#readme",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc -p type-tests/tsconfig.json"
+  }
 }

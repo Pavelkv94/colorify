@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "types": []
+  },
+  "files": [
+    "../index.d.ts",
+    "consumer.ts"
+  ]
+}
