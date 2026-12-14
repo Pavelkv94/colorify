@@ -34,8 +34,15 @@ const colors = {
   },
 };
 
-// Helper function to apply colors
-const applyColor = (text, colorCode) => `${colorCode}${text}${colors.decoration.reset}`;
+const RESET = colors.decoration.reset;
+
+// Helper function to apply colors.
+// Resets inside `text` (from nested applyColor calls) would also cancel the
+// outer style, so the outer code is re-applied after each of them.
+const applyColor = (text, colorCode) => {
+  const content = String(text).split(RESET).join(RESET + colorCode);
+  return `${colorCode}${content}${RESET}`;
+};
 
 // Export functions for different colors
 module.exports = {

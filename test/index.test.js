@@ -27,3 +27,18 @@ test("exposes the standard SGR codes", () => {
     assert.deepEqual(Object.values(colors[group]), codes.map((n) => `${ESC}${n}m`), group);
   }
 });
+
+test("keeps the outer style after a nested applyColor call", () => {
+  const inner = applyColor("disk full", colors.textColor.red);
+  const outer = applyColor(`warn: ${inner} retry`, colors.bgColor.bgYellow);
+
+  assert.equal(outer, `${ESC}43mwarn: ${ESC}31mdisk full${ESC}0m${ESC}43m retry${ESC}0m`);
+});
+
+test("re-applies the outer style after every nested reset", () => {
+  const word = (w) => applyColor(w, colors.decoration.bright);
+  const line = applyColor(`${word("a")} ${word("b")}`, colors.textColor.blue);
+
+  assert.equal(line.split(`${ESC}0m${ESC}34m`).length - 1, 2);
+  assert.ok(line.endsWith(`b${ESC}0m${ESC}34m${ESC}0m`));
+});
