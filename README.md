@@ -1,92 +1,77 @@
+# colorify
 
-----------
-
-# Console Colors
-
-A simple npm package for adding colors and styles to your console output. Easily customize the appearance of your text with background colors, text colors, and text decorations.
+A tiny, dependency-free helper for adding ANSI colours and text styles to console output. Ships with TypeScript types.
 
 ## Installation
 
-Install the package using npm:
-
-`npm install @pavelkv94/colorify` 
-
-or
-
-`yarn add @pavelkv94/colorify` 
+```bash
+npm install @pavelkv94/colorify
+# or
+yarn add @pavelkv94/colorify
+```
 
 ## Usage
 
-To use the package, require it in your Node.js script and apply colors to your text as needed.
+```js
+// CommonJS
+const { applyColor, colors } = require("@pavelkv94/colorify");
+// ES modules
+import { applyColor, colors } from "@pavelkv94/colorify";
 
-### Example
+// text colour
+console.log(applyColor("This is red text!", colors.textColor.red));
+
+// several styles: pass them as separate arguments...
+console.log(applyColor("Black on yellow", colors.bgColor.bgYellow, colors.textColor.black));
+// ...or concatenate them
+console.log(applyColor("Black on yellow", colors.bgColor.bgYellow + colors.textColor.black));
+
+// decoration
+console.log(applyColor("Underlined", colors.decoration.underline));
+
+// nesting keeps the outer style after the inner fragment
+const error = applyColor("disk full", colors.textColor.red);
+console.log(applyColor(`warn: ${error}, retrying`, colors.bgColor.bgYellow));
 ```
-const { applyColor, colors } = require('@pavelkv94/colorify');
 
-// Apply text color
-console.log(applyColor('This is red text!', colors.textColor.red));
+### Disabling colours
 
-// Apply background color
-console.log(applyColor('This has a yellow background!', colors.bgColor.bgYellow + colors.textColor.black));
+Set the [`NO_COLOR`](https://no-color.org) environment variable to any non-empty value and `applyColor` returns plain text:
 
-// Apply decoration
-console.log(applyColor('This is underlined text.', colors.decoration.underline));` 
+```bash
+NO_COLOR=1 node app.js
 ```
-
-es6 
-
-`import { applyColor, colors } from ('@pavelkv94/colorify');`
-
 
 ## API
 
-### `applyColor(text, colorCode)`
+### `applyColor(text, ...colorCodes)`
 
-Applies the given color code to the text and returns the formatted string.
+Wraps `text` in the given ANSI codes followed by a reset and returns the resulting string.
 
--   **Parameters:**
-    
-    -   `text` (string): The text to be colored.
-    -   `colorCode` (string): The ANSI escape code for the color or decoration.
--   **Returns:**
-    
-    -   (string): The text formatted with the specified color or decoration.
+| Parameter | Type | Description |
+|---|---|---|
+| `text` | `unknown` | Value to style; converted with `String()` |
+| `...colorCodes` | `string[]` | One or more codes from `colors` (or any ANSI SGR sequence) |
 
-### Color Codes
+Returns `text` unchanged when no code is given or `NO_COLOR` is set.
 
-#### Background Colors (`colors.bgColor`)
+### `colors`
 
--   `bgBlack`: Black background
--   `bgRed`: Red background
--   `bgGreen`: Green background
--   `bgYellow`: Yellow background
--   `bgBlue`: Blue background
--   `bgMagenta`: Magenta background
--   `bgCyan`: Cyan background
--   `bgWhite`: White background
+| Group | Keys |
+|---|---|
+| `colors.textColor` | `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white` |
+| `colors.bgColor` | `bgBlack`, `bgRed`, `bgGreen`, `bgYellow`, `bgBlue`, `bgMagenta`, `bgCyan`, `bgWhite` |
+| `colors.decoration` | `reset`, `bright`, `dim`, `italic`\*, `underline`, `inverse`, `hidden`, `strikethrough`\* |
 
-#### Text Colors (`colors.textColor`)
+\* not supported by every terminal.
 
--   `black`: Black text
--   `red`: Red text
--   `green`: Green text
--   `yellow`: Yellow text
--   `blue`: Blue text
--   `magenta`: Magenta text
--   `cyan`: Cyan text
--   `white`: White text
+## Development
 
-#### Decorations (`colors.decoration`)
-
--   `reset`: Reset all styles
--   `bright`: Bright text
--   `dim`: Dim text
--   `italic`: Italic text (may not be supported in all terminals)
--   `underline`: Underlined text
--   `inverse`: Inverted text and background colors
--   `hidden`: Hidden text (not visible)
--   `strikethrough`: Strikethrough text (may not be supported in all terminals)
+```bash
+npm test           # node:test suite
+npm run typecheck  # checks index.d.ts against type-tests/consumer.ts
+```
 
 ## License
 
-This package is licensed under the Apache-2.0.
+Apache-2.0
