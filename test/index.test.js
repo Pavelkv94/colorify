@@ -4,6 +4,9 @@ const { applyColor, colors } = require("..");
 
 const ESC = "\x1b[";
 
+// the suite asserts coloured output; NO_COLOR is exercised explicitly below
+delete process.env.NO_COLOR;
+
 test("wraps text in the colour code and a reset", () => {
   assert.equal(applyColor("hi", colors.textColor.red), `${ESC}31mhi${ESC}0m`);
 });
@@ -41,4 +44,31 @@ test("re-applies the outer style after every nested reset", () => {
 
   assert.equal(line.split(`${ESC}0m${ESC}34m`).length - 1, 2);
   assert.ok(line.endsWith(`b${ESC}0m${ESC}34m${ESC}0m`));
+});
+
+test("accepts several codes as separate arguments", () => {
+  assert.equal(
+    applyColor("hi", colors.bgColor.bgYellow, colors.textColor.black),
+    applyColor("hi", colors.bgColor.bgYellow + colors.textColor.black),
+  );
+});
+
+test("returns plain text when no code is given", () => {
+  assert.equal(applyColor("hi"), "hi");
+  assert.equal(applyColor(7), "7");
+});
+
+test("respects NO_COLOR", (t) => {
+  const previous = process.env.NO_COLOR;
+  t.after(() => {
+    if (previous === undefined) delete process.env.NO_COLOR;
+    else process.env.NO_COLOR = previous;
+  });
+
+  process.env.NO_COLOR = "1";
+  assert.equal(applyColor("hi", colors.textColor.red), "hi");
+
+  // an empty value does not disable colours (per no-color.org)
+  process.env.NO_COLOR = "";
+  assert.equal(applyColor("hi", colors.textColor.red), `${ESC}31mhi${ESC}0m`);
 });

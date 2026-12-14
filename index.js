@@ -39,7 +39,21 @@ const RESET = colors.decoration.reset;
 // Helper function to apply colors.
 // Resets inside `text` (from nested applyColor calls) would also cancel the
 // outer style, so the outer code is re-applied after each of them.
-const applyColor = (text, colorCode) => {
+// Colours are disabled when the NO_COLOR environment variable is set to a
+// non-empty value (https://no-color.org). Read on every call so it can be
+// toggled at runtime.
+const isColorDisabled = () => {
+  const env = typeof process !== "undefined" && process.env ? process.env : {};
+  return Boolean(env.NO_COLOR);
+};
+
+const applyColor = (text, ...colorCodes) => {
+  const colorCode = colorCodes.join("");
+
+  if (!colorCode || isColorDisabled()) {
+    return String(text);
+  }
+
   const content = String(text).split(RESET).join(RESET + colorCode);
   return `${colorCode}${content}${RESET}`;
 };

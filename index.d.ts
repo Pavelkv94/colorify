@@ -34,6 +34,11 @@ declare module '@pavelkv94/colorify' {
       };
     };
   
-    export function applyColor(text: string, colorCode: string): string;
+    /**
+     * Wraps `text` in the given ANSI codes followed by a reset.
+     * Several codes can be passed as separate arguments.
+     * Returns `text` unchanged when NO_COLOR is set or no code is given.
+     */
+    export function applyColor(text: unknown, ...colorCodes: string[]): string;
   }
   
